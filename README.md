@@ -1,96 +1,126 @@
-# PortProcess
+<div align="center">
 
-A beautiful cross-platform port management tool built with Flutter. Supports macOS, Windows, and Linux.
-![screenshot.png](screenshot.png)
-## Features
+<h1>PortProcess</h1>
 
-- **Real-time Process Monitoring** - Automatically lists all local processes with bound ports
-- **Smart Search** - Filter processes by port number, PID, or process name
-- **One-click Kill** - Terminate processes with a single click (with confirmation)
-- **Native System Integration** - UI colors blend seamlessly with your system accent color
-- **Auto-refresh** - Process list refreshes automatically every 5 seconds
-- **Custom Title Bar** - Clean, modern window chrome on all platforms
+<p><strong>Clean, Cross-Platform Desktop Port &amp; Process Manager Built with Flutter</strong></p>
 
-## Getting Started
+<p>Inspect every local listening port in real time, search by port number, PID, or process name, and terminate stale processes in one click across macOS, Windows, and Linux.</p>
 
-### Prerequisites
+<p>
+  <a href="https://github.com/caixy-plus/port-process/releases/latest"><img src="https://img.shields.io/github/v/release/caixy-plus/port-process?style=flat-square&label=Release&color=blue" alt="Latest Release" /></a>
+  <img src="https://img.shields.io/badge/Platforms-macOS%20%7C%20Windows%20%7C%20Linux-555555?style=flat-square" alt="Platforms" />
+  <img src="https://img.shields.io/badge/Stack-Flutter_Desktop-02569B?style=flat-square" alt="Flutter Desktop" />
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/caixy-plus/port-process?style=flat-square&label=License" alt="MIT License" /></a>
+</p>
 
-- [Flutter](https://flutter.dev/docs/get-started/install) 3.11.5 or higher
-- For macOS: Xcode (for building)
-- For Windows: Visual Studio 2022 (for building)
-- For Linux: GCC toolchain (for building)
+<p>
+  <strong>English</strong> ·
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-### Installation
+<p>
+  <a href="#highlights">Highlights</a> ·
+  <a href="#download--install">Download</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#for-developers">For Developers</a>
+</p>
+
+<br />
+
+<img src="screenshot.png" width="880" alt="PortProcess Desktop Interface" />
+
+</div>
+
+---
+
+## Highlights
+
+- **Real-Time Bound Port Monitoring** — Automatically discovers local processes with active bound ports and refreshes every 5 seconds.
+- **Instant Multi-Field Search** — Filter running entries live by port number, PID, or process name.
+- **One-Click Safe Termination** — Kill runaway dev servers or occupied ports immediately with a confirmation safeguard.
+- **Native Accent & Window Chrome** — Adapts seamlessly to your OS accent color via `system_theme` with a custom desktop title bar (`window_manager`).
+- **True Native CLI Integration** — Runs zero-dependency OS diagnostics (`lsof` on macOS, `ss`/`netstat` on Linux, `netstat`/`taskkill` on Windows).
+
+---
+
+## Download & Install
+
+Prebuilt desktop installers are published on [GitHub Releases](https://github.com/caixy-plus/port-process/releases):
+
+| Platform | Package | Download |
+| :--- | :--- | :--- |
+| **macOS** | `.dmg` (`PortProcess-macos.dmg`) | [Latest Release](https://github.com/caixy-plus/port-process/releases/latest) |
+| **Windows** (x64) | `.msi` (`PortProcess-windows.msi`) | [Latest Release](https://github.com/caixy-plus/port-process/releases/latest) |
+| **Linux** (x64) | Build from source | [Quick Start](#quick-start) |
+
+---
+
+## Quick Start
+
+### Run or Build from Source (`Flutter`, `Dart >= 3.0.0`)
+
 ```bash
-# Clone the repository
-git clone https://github.com/caixinyun/portprocess.git
-cd portprocess
-
-# Install dependencies
+# 1. Clone the repository and install dependencies
+git clone https://github.com/caixy-plus/port-process.git
+cd port-process
 flutter pub get
 
-# Run the app
+# 2. Launch in development mode
 flutter run
+
+# 3. Build native release binaries
+flutter build macos --release
+flutter build windows --release
+flutter build linux --release
 ```
 
-### Download Prebuilt Binaries
+> [!TIP]
+> Building from source requires Xcode on macOS, Visual Studio 2022 (C++ Desktop workload) on Windows, or GCC + GTK development libraries on Linux.
 
-Download the latest release from the [Releases](https://github.com/caixy-plus/PortProcess/releases) page.
+---
 
-| Platform | File |
-|----------|------|
-| macOS (Universal) | `.dmg` |
-| Windows (x86_64) | `.msi` |
-| Linux (x86_64) | `.tar.gz` |
+## For Developers
 
-### Building from Source
+<details>
+<summary><b>Platform Command Matrix &amp; Architecture</b></summary>
 
-```bash
-# macOS
-flutter build macos
+| Platform | List Listening Ports | Terminate Process |
+| :--- | :--- | :--- |
+| **macOS** | `lsof` | `kill -9` |
+| **Linux** | `ss` / `netstat` | `kill -9` |
+| **Windows** | `netstat` | `taskkill` |
 
-# Windows
-flutter build windows
-
-# Linux
-flutter build linux
-```
-
-### Automated Release
-
-Push a version tag to trigger the GitHub Actions release workflow:
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-The workflow will automatically build and upload:
-- `PortProcess_v1.0.0_macos_universal.dmg`
-- `PortProcess_v1.0.0_windows_x86_64.msi`
-- `PortProcess_v1.0.0_linux_x86_64.tar.gz`
-
-## Architecture
-
-```
+```text
 lib/
-├── main.dart                 # App entry point
-├── models/
-│   └── process_info.dart     # Data model for process info
-├── services/
-│   └── process_service.dart  # Platform-specific process fetching
-└── screens/
-    └── home_screen.dart      # Main UI
+├── main.dart                     # Application entry point & window setup
+├── models/process_info.dart      # Listening port & PID domain model
+├── services/process_service.dart # Cross-platform OS port inspection & kill service
+├── screens/home_screen.dart      # Search bar, auto-refresh loop & process list
+└── widgets/                      # Custom window chrome & list items
 ```
 
-### Supported Commands per Platform
+</details>
 
-| Platform | List Ports | Kill Process |
-|----------|-----------|--------------|
-| macOS    | `lsof`    | `kill -9`    |
-| Linux    | `ss` / `netstat` | `kill -9` |
-| Windows  | `netstat` | `taskkill`   |
+<details>
+<summary><b>Verification &amp; Release Tagging</b></summary>
 
-## License
+```bash
+# Run static checks and widget tests
+flutter analyze
+flutter test
 
-MIT License - see [LICENSE](LICENSE) for details.
+# Push a version tag to trigger .github/workflows/release.yml
+git tag v1.1.4
+git push origin v1.1.4
+```
+
+</details>
+
+---
+
+## Community & License
+
+- Feedback, bug reports, and ideas: [GitHub Issues](https://github.com/caixy-plus/port-process/issues) · [Releases](https://github.com/caixy-plus/port-process/releases)
+- Pull requests are welcome! Please run `flutter analyze` and `flutter test` before submitting.
+
+Licensed under the [MIT License](LICENSE).
